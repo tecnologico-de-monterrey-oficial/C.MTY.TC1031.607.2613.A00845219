@@ -8,6 +8,8 @@ template <typename T>
 class Heap {
 private:
     vector<T> heap;
+    void swap(int a, int b)
+    void shiftDown();
 public:
     Heap();
     Heap(std::vector<T> list);
