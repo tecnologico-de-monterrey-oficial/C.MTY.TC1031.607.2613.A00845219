@@ -4,8 +4,7 @@
 #include <vector>
 #include <iostream>
 #include <stdexcept>
-#include <functional>
-#include <cmath>
+// Se elimino libreria functional y cmath ya que no se usan en el codigo, un error de la IA 
 using namespace std;
 
 template <typename T, typename Compare = std::greater<T>>
