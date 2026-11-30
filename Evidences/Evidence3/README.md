@@ -20,7 +20,11 @@ Evidence3/
     ├── BST.h
     └── test.cpp    # Pruebas              
     src/
-    └── code.cpp    # Lectura, validación del JSON y menú interactivo
+    ├── code.cpp    # Lectura, validación del JSON y menú interactivo
+    └── output/
+        ├── output608-1.out
+        └── output608-2.out
+    
 └── README.md       # Documentación del proyecto
 ```
 
