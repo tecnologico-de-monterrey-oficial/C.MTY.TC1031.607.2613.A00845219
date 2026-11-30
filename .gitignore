@@ -33,3 +33,7 @@
 
 # Carpeta Tools
 /Tools
+
+# Rastreo de archivos .out para evidencia 3
+
+!Evidences/Evidence3/src/output/*.out
