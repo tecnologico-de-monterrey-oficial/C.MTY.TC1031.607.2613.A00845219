@@ -8,6 +8,7 @@ ascendente y descendiente.
 El codigo esta listo para ejecutarse con compile run o desde la terminal .\code.exe en windows y su equivalente en linux.
 
 # Estructura de carpetas
+```
 Evidence3/
     data/
     └── log607-3.json
@@ -21,6 +22,7 @@ Evidence3/
     src/
     └── code.cpp    # Lectura, validación del JSON y menú interactivo
 └── README.md       # Documentación del proyecto
+```
 
 # Uso de IA
 Durante este proyecto se utilizo la IA como herramienta de apoyo en los siguientes aspectos.
