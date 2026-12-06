@@ -5,15 +5,16 @@
 #include <list>
 #include <string>
 
-using namespace std;
+// Se agrego enum para seleccionar el modo de hash polinomial o primer caracter
+enum class HashMode { POLINOMIAL, PRIMER_CARACTER };
 
-// Estructura para almacenar un par clave-valor
+// Estructura para almacenar cada entrada de la tabla hash
 struct HashEntry {
-    string key;
+    std::string key;
     int value;
 };
 
-// Estructura para almacenar stats de la tabla hash
+// Estructura para almacenar stats de la tabla
 struct HashStats {
     int m;
     int n;
@@ -25,12 +26,13 @@ struct HashStats {
 
 class HashTable {
 private:
-    vector<list<HashEntry>> table;
+    std::vector<std::list<HashEntry>> table;
     int m;
     int n;
     int rehashes;
+    HashMode mode;
 
-    // Validar si el número es primo
+    // Metodo para determinar si un numero es primo
     static bool isPrime(int num) {
         if (num < 2) return false;
         if (num == 2) return true;
@@ -41,7 +43,7 @@ private:
         return true;
     }
 
-    // Obtener el siguiente numero primo mayor o igual a minVal
+    // Metodo para encontrar el siguiente primo mayor o igual a minVal
     static int nextPrime(int minVal) {
         int candidate = minVal;
         while (!isPrime(candidate)) {
@@ -50,8 +52,14 @@ private:
         return candidate;
     }
 
-    // Hash polinomial base 31 con método de Horner aplicando mod m en cada paso
-    int hashFunction(const string& key, int modM) const {
+    int hashFunction(const std::string& key, int modM) const {
+        if (mode == HashMode::PRIMER_CARACTER) {
+            // se agrego manejo de cadena vacia para evitar error de acceso a key
+            if (key.empty()) return 0;
+            unsigned char c = static_cast<unsigned char>(key[0]);
+            return static_cast<int>(c) % modM;
+        }
+        // Hash polinomial base 31 con metodo de Horner aplicando mod m en cada paso
         long long h = 0;
         for (size_t i = 0; i < key.size(); i++) {
             unsigned char c = static_cast<unsigned char>(key[i]);
@@ -60,10 +68,9 @@ private:
         return static_cast<int>(h);
     }
 
-    // Rehashing: duplicar tamaño y reinsertar elementos
     void rehash() {
         int newM = nextPrime(2 * m);
-        vector<list<HashEntry>> newTable(newM);
+        std::vector<std::list<HashEntry>> newTable(newM);
 
         for (int i = 0; i < m; i++) {
             for (const HashEntry& entry : table[i]) {
@@ -72,18 +79,19 @@ private:
             }
         }
 
-        table = move(newTable);
+        table = std::move(newTable);
         m = newM;
         rehashes++;
     }
 
 public:
-    HashTable(int initialSize = 11) : table(initialSize), m(initialSize), n(0), rehashes(0) {}
+    // Constructor con tamaño inicial y modo de hash
+    HashTable(int initialSize = 11, HashMode hashMode = HashMode::POLINOMIAL)
+        : table(initialSize), m(initialSize), n(0), rehashes(0), mode(hashMode) {}
 
-    void insert(const string& key, int value) {
+    void insert(const std::string& key, int value) {
         int idx = hashFunction(key, m);
 
-        // Si la clave ya existe, actualiza su valor sin duplicarla
         for (HashEntry& entry : table[idx]) {
             if (entry.key == key) {
                 entry.value = value;
@@ -94,17 +102,16 @@ public:
         table[idx].push_back({key, value});
         n++;
 
-        // Rehash si la carga supera 0.75
         if (static_cast<double>(n) / m > 0.75) {
             rehash();
         }
     }
 
-    // Regresa el índice del vértice o -1 si no existe,  actualiza comparaciones
-    int search(const string& key, int& comparisons) const {
+    // Regresa el indice del vertice o -1 si no existe, actualiza comparisiones
+    int search(const std::string& key, int& comparisons) const {
         comparisons = 0;
         int idx = hashFunction(key, m);
-        // Recorre la lista enlazada en la posicion idx
+
         for (const HashEntry& entry : table[idx]) {
             comparisons++;
             if (entry.key == key) {
@@ -114,6 +121,7 @@ public:
         return -1;
     }
 
+    // Regresa las estadisticas de la tabla hash
     HashStats getStats() const {
         HashStats stats;
         stats.m = m;
@@ -123,7 +131,7 @@ public:
         stats.longestChain = 0;
         stats.rehashes = rehashes;
 
-        // Calcular emptyBuckets y longestChain
+        // Calcular casillas vacias y longitud de la lista mas larga
         for (int i = 0; i < m; i++) {
             int chainLen = static_cast<int>(table[i].size());
             if (chainLen == 0) {

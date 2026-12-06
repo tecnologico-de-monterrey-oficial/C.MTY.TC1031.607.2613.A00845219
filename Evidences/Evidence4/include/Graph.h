@@ -4,6 +4,7 @@
 #include <iostream>
 #include <vector>
 #include <queue>
+#include <string>
 #include <limits>
 #include <stdexcept>
 #include "Heap.h"
@@ -85,6 +86,37 @@ public:
             throw invalid_argument("La fuente o el destino no existe");
         }
         adjList[source].push_back(Edge(target, tTime, tDist, cTime, cDist));
+    }
+
+    // Se agrego metodo para ordenar listas albabeticamente usando HeapSort
+    void sortAdjacencyLists(const vector<string>& normNames, const vector<string>& originalNames) {
+        struct EdgeWrapper {
+            Edge edge;
+            string norm;
+            string orig;
+        };
+        struct EdgeAscCompare {
+            bool operator()(const EdgeWrapper& a, const EdgeWrapper& b) const {
+                if (a.norm != b.norm) return a.norm < b.norm;
+                return a.orig < b.orig;
+            }
+        };
+        // Iteramos sobre cada lista de adyacencia y la ordenamos
+        for (size_t u = 0; u < adjList.size(); u++) {
+            if (adjList[u].size() <= 1) continue;
+            vector<EdgeWrapper> wrapped;
+            wrapped.reserve(adjList[u].size());
+            for (size_t j = 0; j < adjList[u].size(); j++) {
+                int v = adjList[u][j].target;
+                wrapped.push_back({adjList[u][j], normNames[v], originalNames[v]});
+            }
+            long long comps = 0;
+            int maxH = 0;
+            vector<EdgeWrapper> sorted = Heap<EdgeWrapper, EdgeAscCompare>::heapSort(wrapped, comps, maxH);
+            for (size_t j = 0; j < sorted.size(); j++) {
+                adjList[u][j] = sorted[j].edge;
+            }
+        }
     }
 
     // Recorrido BFS: devuelve orden de visita y llena levels (-1 si no es alcanzable)
