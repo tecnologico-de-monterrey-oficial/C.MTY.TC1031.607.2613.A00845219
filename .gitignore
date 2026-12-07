@@ -34,6 +34,7 @@
 # Carpeta Tools
 /Tools
 
-# Rastreo de archivos .out para evidencia 3
+# Rastreo de archivos .out para evidencia 3 y 4
 
 !Evidences/Evidence3/src/output/*.out
+!Evidences/Evidence4/src/output/*.out
